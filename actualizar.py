@@ -200,6 +200,17 @@ def procesar(partidos, comp, url, lector, url_clasif, lector_puesto, nombre):
     if not lista:
         avisos.append(f"{nombre}: la web ha cambiado y no encuentro los partidos.")
         return
+    if "--prueba" in sys.argv:  # comprobar que se leen bien los resultados y el puesto
+        for m in partidos:
+            if m["c"] == comp and m.get("r"):
+                p = buscar(lista, m["l"], m["v"], dt.date.fromisoformat(m["f"]))
+                web = f'{p["pl"]} - {p["pv"]}' if p else "no encontrado"
+                print(f'  comprobación {nombre} {m["j"]}: web {web} / nuestra {m["r"]}{"" if web == m["r"] else "  <-- DISTINTO"}')
+        if lector_puesto:
+            try:
+                print(f"  comprobación {nombre}: puesto en la web {lector_puesto(descargar(url_clasif))}")
+            except Exception as e:
+                print(f"  comprobación {nombre}: clasificación no leída ({e})")
     ahora = dt.datetime.now(MADRID)
     nuevos = []
     for m in mios:
