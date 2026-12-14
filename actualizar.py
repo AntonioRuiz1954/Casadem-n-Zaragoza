@@ -206,7 +206,10 @@ def procesar(partidos, comp, url, lector, url_clasif, lector_puesto, nombre):
         f = dt.date.fromisoformat(m["f"])
         p = buscar(lista, m["l"], m["v"], f)
         if not p:
+            print(f'  {nombre} {m["j"]}: no lo encuentro en la web ({m["l"]} - {m["v"]})')
             continue
+        if "--prueba" in sys.argv:
+            print(f'  {nombre} {m["j"]}: web {p["l"]} - {p["v"]} {p["fecha"]:%d/%m %H:%M} hora={p["conhora"]} jugado={p["jugado"]}' if p["fecha"] else f'  {nombre} {m["j"]}: web sin fecha')
         if m.get("h"):
             hh, mi = map(int, m["h"].split(":"))
             ini = dt.datetime(f.year, f.month, f.day, hh, mi, tzinfo=MADRID)
