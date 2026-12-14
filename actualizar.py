@@ -206,11 +206,6 @@ def procesar(partidos, comp, url, lector, url_clasif, lector_puesto, nombre):
                 p = buscar(lista, m["l"], m["v"], dt.date.fromisoformat(m["f"]))
                 web = f'{p["pl"]} - {p["pv"]}' if p else "no encontrado"
                 print(f'  comprobación {nombre} {m["j"]}: web {web} / nuestra {m["r"]}{"" if web == m["r"] else "  <-- DISTINTO"}')
-        if lector_puesto:
-            try:
-                print(f"  comprobación {nombre}: puesto en la web {lector_puesto(descargar(url_clasif))}")
-            except Exception as e:
-                print(f"  comprobación {nombre}: clasificación no leída ({e})")
     ahora = dt.datetime.now(MADRID)
     nuevos = []
     for m in mios:
@@ -238,16 +233,22 @@ def procesar(partidos, comp, url, lector, url_clasif, lector_puesto, nombre):
             if nf != m["f"] or nh != m.get("h"):
                 cambios.append(f'{nombre} {m["j"]}: {m["f"]} {m.get("h")} -> {nf} {nh}')
                 m["f"], m["h"] = nf, nh
-    if nuevos and lector_puesto:
+    # Puesto: se pone en los partidos nuevos y se corrige en el último jugado
+    # (la clasificación puede moverse cuando juegan los demás equipos)
+    jugados = sorted((m for m in partidos if m["c"] == comp and m.get("r")), key=lambda m: (m["f"], m.get("h") or ""))
+    if lector_puesto and jugados:
         try:
             pos = lector_puesto(descargar(url_clasif))
         except Exception as e:
-            pos = None
+            pos = 0
             avisos.append(f"{nombre}: no he podido leer la clasificación ({e}).")
         if pos:
-            for m in nuevos:
-                m["pos"] = pos
-            cambios.append(f"{nombre}: puesto {pos}")
+            for m in nuevos + [jugados[-1]]:
+                if m.get("pos") != pos:
+                    cambios.append(f'{nombre} {m["j"]}: puesto {m.get("pos")} -> {pos}')
+                    m["pos"] = pos
+        elif pos is None:
+            avisos.append(f"{nombre}: no encuentro al Casademont en la clasificación.")
 
 
 def main():
