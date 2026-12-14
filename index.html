@@ -399,7 +399,7 @@ function pinta() {
   if (vista === 'inicio') pintaInicio(); else if (vista === 'calendario') pintaCal(); else pintaComp(c);
 }
 window.addEventListener('hashchange', () => { const h = location.hash.slice(1) || 'inicio'; if (h !== vistaH) { vistaH = h; pinta(); } });
-$('pie').textContent = `Datos sacados del libro «Calendario 2026-2027» · actualizados el ${new Date(D.actualizado + 'T12:00').toLocaleDateString('es-ES', {day:'numeric', month:'long', year:'numeric'})}. Horas de España.`;
+$('pie').textContent = `Resultados y horarios de la FEB, la ACB y la FIBA, revisados solos tres veces al día · último cambio el ${new Date(D.actualizado + 'T12:00').toLocaleDateString('es-ES', {day:'numeric', month:'long', year:'numeric'})}. Horas de España.`;
 pintaFiltros(); pinta();
 // Botón para instalarla como aplicación desde la app de escritorio de Claude
 (async () => {
